@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfa Traders — Setup Kalitesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f5fa;
+    --card: #ffffff;
+    --border: #e6e8f0;
+    --text: #1a1d29;
+    --text-2: #5b6172;
+    --text-3: #9aa0b4;
+    --acc: #5b5bd6;
+    --acc-soft: #eeeefb;
+    --green: #16a34a;
+    --green-soft: #e8f7ee;
+    --amber: #d97706;
+    --amber-soft: #fdf3e3;
+    --red: #dc2626;
+    --red-soft: #fdeaea;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(23,25,35,0.05), 0 4px 16px rgba(23,25,35,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+    min-height: 100vh; padding-bottom: 40px; font-size: 14px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 14px; }
+
+  .tophead { padding: 18px 0 4px; }
+  .tophead-inner { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 42px; height: 42px; border-radius: 12px; flex: none;
+    background: linear-gradient(135deg, #5b5bd6, #7c5cf0);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; letter-spacing: 0.02em;
+    box-shadow: 0 4px 14px rgba(91,91,214,0.35);
+  }
+  .tophead h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.01em; color: var(--text); }
+  .tophead .sub { font-size: 12.5px; color: var(--text-3); font-weight: 500; margin-top: 1px; }
+
+  .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0 4px; }
+  .seg { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); flex-wrap: wrap; }
+  .seg button {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px;
+    padding: 8px 16px; background: transparent; border: none; border-radius: 999px;
+    color: var(--text-3); cursor: pointer; transition: all 0.15s ease;
+  }
+  .seg button.on-gold { color: #fff; background: var(--acc); }
+  .seg button.on-long { color: #fff; background: var(--green); }
+  .seg button.on-short { color: #fff; background: var(--red); }
+  .seg button.addp { font-size: 15px; padding: 8px 13px; color: var(--acc); }
+
+  #pair-add { display: none; justify-content: center; gap: 8px; margin: 10px 0 0; }
+  #pair-add.open { display: flex; flex-wrap: wrap; }
+  #pair-add input {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 14px; padding: 9px 12px; width: 180px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  #pair-add input:focus { outline: 2px solid var(--acc); border-color: transparent; }
+
+  .board { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  @media (min-width: 820px) {
+    .board { grid-template-columns: 1fr 360px 1fr; align-items: start; }
+    .col-c { order: 2; } .col-l { order: 1; } .col-r { order: 3; }
+  }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px 16px 12px;
+  }
+  .panel h2 {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+    color: var(--text-3); text-transform: uppercase;
+    padding-bottom: 10px; margin-bottom: 6px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .panel h2 .n {
+    font-weight: 600; font-size: 11.5px; color: var(--acc);
+    background: var(--acc-soft); border-radius: 999px; padding: 2px 9px; letter-spacing: 0;
+  }
+
+  .crit {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 6px; cursor: pointer; user-select: none; border-radius: 9px;
+    transition: background 0.12s ease;
+  }
+  .crit:hover { background: #f7f8fc; }
+  .crit .box {
+    width: 19px; height: 19px; flex: none; border: 1.5px solid #cdd2e0; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: transparent; transition: all 0.12s ease;
+  }
+  .crit.on.pos .box { border-color: var(--green); background: var(--green); color: #fff; }
+  .crit.on.neg .box { border-color: var(--red); background: var(--red); color: #fff; }
+  .crit .name { flex: 1; font-size: 14.5px; color: var(--text-2); line-height: 1.35; font-weight: 500; }
+  .crit.on .name { color: var(--text); }
+  .crit .pts {
+    font-size: 12.5px; font-weight: 600; color: var(--text-3);
+    font-variant-numeric: tabular-nums; border-radius: 999px; padding: 2px 9px; background: #f1f2f8;
+  }
+  .crit.on.pos .pts { color: var(--green); background: var(--green-soft); }
+  .crit.on.neg .pts { color: var(--red); background: var(--red-soft); }
+
+  .gauge-panel { text-align: center; padding: 20px 14px 16px; }
+  svg.dial { width: 100%; max-width: 316px; height: auto; }
+  .score-num { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 52px; fill: var(--text); }
+  .score-pct { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 20px; fill: var(--text-3); }
+  .dial-dir { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.22em; fill: var(--text-3); }
+  #verdict {
+    display: inline-block; font-weight: 700; font-size: 13.5px; letter-spacing: 0.06em;
+    margin-top: 12px; border-radius: 999px; padding: 7px 16px;
+  }
+  .v-a { color: var(--green); background: var(--green-soft); }
+  .v-b { color: var(--amber); background: var(--amber-soft); }
+  .v-no { color: var(--red); background: var(--red-soft); }
+  #risk-line { font-size: 13px; color: var(--text-2); margin-top: 8px; }
+  .zones { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .zones i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  .actions { display: flex; gap: 10px; margin-top: 14px; justify-content: center; flex-wrap: wrap; }
+  button.btn {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13.5px;
+    padding: 10px 20px; cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text-2);
+    box-shadow: var(--shadow); transition: all 0.12s ease;
+  }
+  button.btn:hover { border-color: #cdd2e0; }
+  button.btn.solid { background: var(--acc); border-color: var(--acc); color: #fff; }
+  button.btn.solid:hover { background: #4c4cc4; }
+  button.btn.danger { color: var(--red); }
+  button.btn:disabled { opacity: 0.4; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  #editor { display: none; margin-top: 12px; }
+  #editor.open { display: block; }
+  .edit-head {
+    display: grid; grid-template-columns: 26px 1fr 92px 56px 56px 28px; gap: 6px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--text-3);
+    text-transform: uppercase; padding: 6px 8px 6px;
+  }
+  .edit-head span:nth-child(n+2) { text-align: center; }
+  .edit-row {
+    display: grid; grid-template-columns: 26px 1fr 92px 56px 56px 28px; gap: 6px; align-items: center;
+    background: #f8f9fc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 8px; margin-bottom: 6px;
+  }
+  .edit-row input, .edit-row select, .th-row input {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 13px; padding: 7px 8px;
+  }
+  .edit-row input[type="number"] { text-align: center; padding: 7px 4px; }
+  .edit-row select { font-size: 12.5px; }
+  .edit-row input:focus, .edit-row select:focus, .th-row input:focus { outline: 2px solid var(--acc); border-color: transparent; }
+  .edit-row .del { background: none; border: none; color: var(--text-3); font-size: 17px; cursor: pointer; }
+  .edit-row .del:hover { color: var(--red); }
+  .edit-row .handle {
+    display: flex; align-items: center; justify-content: center;
+    color: #c3c8d8; font-size: 15px; letter-spacing: 1px;
+    cursor: grab; touch-action: none; user-select: none;
+    padding: 8px 0; border-radius: 7px;
+  }
+  .edit-row .handle:hover { color: var(--acc); background: var(--acc-soft); }
+  .edit-row.dragging {
+    opacity: 0.92; background: var(--acc-soft);
+    border-color: var(--acc); box-shadow: 0 8px 22px rgba(91,91,214,0.25);
+    position: relative; z-index: 5;
+  }
+  .edit-row.dragging .handle { cursor: grabbing; }
+  .th-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 13.5px; color: var(--text-2); }
+  .th-row .lbl { flex: 1; } .th-row input { width: 70px; text-align: center; }
+  .hint { font-size: 12.5px; color: var(--text-3); margin-top: 10px; line-height: 1.6; }
+  #save-note, #daily-note { font-size: 12.5px; color: var(--green); margin-top: 8px; min-height: 16px; text-align: center; font-weight: 500; }
+
+  .daily { margin-top: 14px; }
+  .daily-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 12px; }
+  .daily-top input[type="date"], .daily-top input[type="text"] {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 13.5px; padding: 8px 11px;
+  }
+  .daily-top input[type="text"] { width: 110px; text-transform: uppercase; }
+  .daily-top .bias-seg { display: flex; background: #f1f2f8; border-radius: 999px; padding: 3px; }
+  .daily-top .bias-seg button {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12px;
+    padding: 7px 13px; background: transparent; border: none; border-radius: 999px;
+    color: var(--text-3); cursor: pointer;
+  }
+  .daily-top .bias-seg button.on-bull { color: #fff; background: var(--green); }
+  .daily-top .bias-seg button.on-bear { color: #fff; background: var(--red); }
+  .daily-top .bias-seg button.on-neut { color: #fff; background: var(--amber); }
+  .daily-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 820px) { .daily-grid { grid-template-columns: 1fr 1fr; } .dg-full { grid-column: 1 / -1; } }
+  .fbox label {
+    display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--text-3); text-transform: uppercase; margin-bottom: 6px;
+  }
+  .fbox textarea {
+    width: 100%; min-height: 78px; resize: vertical;
+    background: #f8f9fc; border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.6; padding: 10px 12px;
+  }
+  .fbox textarea:focus, .daily-top input:focus { outline: 2px solid var(--acc); border-color: transparent; }
+  .fbox textarea::placeholder { color: #b4b9ca; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tophead">
+    <div class="tophead-inner">
+      <div class="logo-mark">A</div>
+      <div>
+        <h1>Alfa Traders</h1>
+        <div class="sub">Setup Kalitesi · Daily Bias</div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="seg" id="pair-seg"></div>
+    <div class="seg">
+      <button id="btn-long">LONG</button>
+      <button id="btn-short">SHORT</button>
+    </div>
+  </div>
+  <div id="pair-add">
+    <input type="text" id="pair-name" placeholder="PAIR ADI (ör. EUR)" maxlength="12">
+    <button class="btn solid" id="pair-confirm">Ekle</button>
+    <button class="btn" id="pair-cancel">Vazgeç</button>
+  </div>
+
+  <div class="board">
+    <div class="col-c">
+      <div class="panel gauge-panel">
+        <svg class="dial" viewBox="0 0 260 260" role="img" aria-label="Konfirmasyon skoru">
+          <g id="slices"></g>
+          <text id="score-txt" class="score-num" x="130" y="140" text-anchor="middle">0<tspan class="score-pct" dx="2">%</tspan></text>
+          <text id="dial-dir" class="dial-dir" x="130" y="166" text-anchor="middle"></text>
+        </svg>
+        <div><span id="verdict" class="v-no">ANLAŞMA YOK</span></div>
+        <div id="risk-line">Kadran karar verir, sen değil.</div>
+        <div class="zones">
+          <span><i style="background:#dc2626;"></i>EŞİK ALTI</span>
+          <span><i style="background:#d97706;"></i>B · 0.3R</span>
+          <span><i style="background:#16a34a;"></i>A+ · 1R</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-l">
+      <div class="panel">
+        <h2><span>Veri Kriterleri</span><span class="n" id="n-veri"></span></h2>
+        <div id="list-veri"></div>
+      </div>
+    </div>
+
+    <div class="col-r">
+      <div class="panel" style="margin-bottom:12px;">
+        <h2><span>Teknik Kriterler</span><span class="n" id="n-teknik"></span></h2>
+        <div id="list-teknik"></div>
+      </div>
+      <div class="panel">
+        <h2><span>Pozisyon Yönetimi</span><span class="n" id="n-pozisyon"></span></h2>
+        <div id="list-pozisyon"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn solid" id="btn-reset">Yeni İşlem</button>
+    <button class="btn" id="btn-edit">Defteri Düzenle</button>
+  </div>
+
+  <div class="daily">
+    <div class="panel">
+      <h2><span>Günlük Plan</span><span class="n" id="daily-status"></span></h2>
+      <div class="daily-top">
+        <input type="date" id="d-date" aria-label="Tarih">
+        <div class="bias-seg" role="tablist" aria-label="HTF Bias">
+          <button id="d-bull">BULLISH</button>
+          <button id="d-neut">NÖTR</button>
+          <button id="d-bear">BEARISH</button>
+        </div>
+        <input type="text" id="d-pair" placeholder="PAIR" maxlength="12" aria-label="Pair">
+      </div>
+      <div class="daily-grid">
+        <div class="fbox dg-full">
+          <label for="d-sabah">Sabah bağlamı</label>
+          <textarea id="d-sabah" placeholder="Piyasa nerede uyandı, gece ne oldu, bugünün ana hikâyesi ne?"></textarea>
+        </div>
+        <div class="fbox">
+          <label for="d-senaryo">Senaryo · bunu ne bozar</label>
+          <textarea id="d-senaryo" placeholder="2 cümle: beklediğim akış + invalidation."></textarea>
+        </div>
+        <div class="fbox">
+          <label for="d-anti">Anti senaryo · beni stop etmek isteyen senaryo</label>
+          <textarea id="d-anti" placeholder="Karşı taraf ne görüyor? Hangi akış gelirse stopum avlanır — likidite nerede, hangi seviyeye sweep gelir?"></textarea>
+        </div>
+        <div class="fbox dg-full">
+          <label for="d-setup">Bugünün A+ setupları</label>
+          <textarea id="d-setup" placeholder="Seviye + model. Boşsa bugün her şey B → 0.3R ya da yok."></textarea>
+        </div>
+        <div class="fbox dg-full">
+          <label for="d-gunsonu">Gün sonu · plana uydu mu · saptıysam neden · yarın için tek düzeltme</label>
+          <textarea id="d-gunsonu" placeholder="Akşam doldurulur. İlk emir, sabah blokları dolmadan konmaz."></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn solid" id="d-save">Planı İşle</button>
+        <button class="btn" id="d-clear">Temizle</button>
+      </div>
+      <div id="daily-note"></div>
+    </div>
+  </div>
+
+  <div id="editor">
+    <div class="panel">
+      <h2><span>Kriterler — <span id="edit-pair-lbl"></span></span></h2>
+      <div class="edit-head"><span></span><span>Gözlem</span><span>Panel</span><span>Long</span><span>Short</span><span></span></div>
+      <div id="edit-list"></div>
+      <button class="btn" id="btn-add" style="width:100%;">+ Kriter Ekle</button>
+
+      <h2 style="margin-top:16px;"><span>Eşikler</span></h2>
+      <div class="th-row"><span class="lbl">A+ alt sınırı (%) — 1R</span><input type="number" id="th-a" min="1" max="100" step="1"></div>
+      <div class="th-row"><span class="lbl">B alt sınırı (%) — 0.3R</span><input type="number" id="th-b" min="0" max="99" step="1"></div>
+      <p class="hint">Her pair'in kendi kriterleri, puanları ve eşikleri var; düzenleme yalnızca seçili pair'e işlenir. Üstteki + ile yeni pair eklersin — yeni pair, o an açık olan pair'in kriterlerinin kopyasıyla başlar. Puanlar yön bazlı ve eksi olabilir. Skor = seçili yön için işaretli puanların toplamı (0–100).</p>
+
+      <div class="actions">
+        <button class="btn solid" id="btn-save">Deftere İşle</button>
+        <button class="btn danger" id="btn-defaults">Kriterleri Sıfırla</button>
+        <button class="btn danger" id="btn-delpair">Bu Pair'i Sil</button>
+      </div>
+      <div id="save-note"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'konfirmasyon-defteri-v3';
+const CATS = { veri: 'Veri', teknik: 'Teknik', pozisyon: 'Pozisyon' };
+
+// Depolama katmanı: Claude içinde açılırsa window.storage (kalıcı bulut),
+// kendi tarayıcında / GitHub Pages'te açılırsa localStorage (cihazda kalıcı).
+const store = {
+  async get(k) {
+    if (window.storage && window.storage.get) {
+      try { const r = await window.storage.get(k); return r && r.value ? r.value : null; }
+      catch (e) { /* anahtar yok ya da erişilemedi */ }
+    }
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  },
+  async set(k, v) {
+    let ok = false;
+    if (window.storage && window.storage.set) {
+      try { await window.storage.set(k, v); ok = true; } catch (e) { /* devam */ }
+    }
+    if (!ok) { try { localStorage.setItem(k, v); ok = true; } catch (e) { /* hafızada kalır */ } }
+    return ok;
+  }
+};
+
+function defaultPair() {
+  return {
+    thresholds: { aplus: 70, b: 50 },
+    criteria: [
+      { name: 'Spot CVD yükseliyor', cat: 'veri', l: 8, s: -8 },
+      { name: 'Spot CVD düşüyor', cat: 'veri', l: -8, s: 8 },
+      { name: 'Open Interest yüksek / artıyor', cat: 'veri', l: -7, s: 7 },
+      { name: 'Long & Shorts Ratio aşırı long', cat: 'veri', l: -5, s: 5 },
+      { name: 'Futures CVD işlem yönünde', cat: 'veri', l: 6, s: 6 },
+      { name: 'Bid & Ask Delta işlem yönünde', cat: 'veri', l: 5, s: 5 },
+      { name: 'Orderbook kümelenmesi destekliyor', cat: 'veri', l: 4, s: 4 },
+      { name: 'İşlem trend yönünde', cat: 'teknik', l: 11, s: 11 },
+      { name: 'Key levelda', cat: 'teknik', l: 11, s: 11 },
+      { name: 'Manipülasyon gerçekleşti', cat: 'teknik', l: 11, s: 11 },
+      { name: 'Bias flip', cat: 'teknik', l: 3, s: 3 },
+      { name: 'Planlanmış entry', cat: 'pozisyon', l: 30, s: 30 },
+      { name: '16:30 sonrası', cat: 'pozisyon', l: 4, s: 4 },
+      { name: 'TP/SL paylaşımdan önce girildi', cat: 'pozisyon', l: 6, s: 6 }
+    ]
+  };
+}
+
+let config = { pairs: { BTC: defaultPair(), XAU: defaultPair() } };
+let pair = 'BTC';
+let direction = 'LONG';
+let checked = new Set();
+
+const SLICES = 36, CX = 130, CY = 130, R_OUT = 124, R_IN = 92;
+
+function polar(r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
+}
+function slicePath(a0, a1) {
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  const [x0o, y0o] = polar(R_OUT, a0), [x1o, y1o] = polar(R_OUT, a1);
+  const [x0i, y0i] = polar(R_IN, a0), [x1i, y1i] = polar(R_IN, a1);
+  return `M ${x0o} ${y0o} A ${R_OUT} ${R_OUT} 0 ${large} 1 ${x1o} ${y1o} L ${x1i} ${y1i} A ${R_IN} ${R_IN} 0 ${large} 0 ${x0i} ${y0i} Z`;
+}
+function cfg() { return config.pairs[pair]; }
+function zoneColor(pct, lit) {
+  const a = cfg().thresholds.aplus, b = cfg().thresholds.b;
+  if (pct >= a) return lit ? '#16a34a' : '#e4f3ea';
+  if (pct >= b) return lit ? '#d97706' : '#f7ecd9';
+  return lit ? '#dc2626' : '#f6e2e2';
+}
+function renderGauge(score) {
+  const g = document.getElementById('slices');
+  g.innerHTML = '';
+  const gap = 1.8, step = 360 / SLICES;
+  for (let i = 0; i < SLICES; i++) {
+    const a0 = i * step + gap / 2, a1 = (i + 1) * step - gap / 2;
+    const mid = (i + 0.5) / SLICES * 100;
+    const isLit = ((i + 1) / SLICES * 100) <= score + 0.001;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', slicePath(a0, a1));
+    p.setAttribute('fill', zoneColor(mid, isLit));
+    g.appendChild(p);
+  }
+}
+function ptsFor(c) { return direction === 'LONG' ? Number(c.l) || 0 : Number(c.s) || 0; }
+function computeScore() {
+  let sum = 0;
+  cfg().criteria.forEach((c, i) => { if (checked.has(i)) sum += ptsFor(c); });
+  return Math.max(0, Math.min(100, sum));
+}
+
+function renderPairs() {
+  const seg = document.getElementById('pair-seg');
+  seg.innerHTML = '';
+  Object.keys(config.pairs).forEach(p => {
+    const b = document.createElement('button');
+    b.textContent = p;
+    b.className = p === pair ? 'on-gold' : '';
+    b.addEventListener('click', () => switchPair(p));
+    seg.appendChild(b);
+  });
+  const add = document.createElement('button');
+  add.className = 'addp'; add.textContent = '+';
+  add.setAttribute('aria-label', 'Yeni pair ekle');
+  add.addEventListener('click', () => {
+    document.getElementById('pair-add').classList.toggle('open');
+    document.getElementById('pair-name').focus();
+  });
+  seg.appendChild(add);
+}
+
+function render() {
+  const s = computeScore();
+  const { aplus: a, b } = cfg().thresholds;
+  document.getElementById('score-txt').innerHTML = Math.round(s) + '<tspan class="score-pct" dx="2">%</tspan>';
+  document.getElementById('dial-dir').textContent = pair + ' · ' + direction;
+  renderGauge(s);
+
+  const v = document.getElementById('verdict'), risk = document.getElementById('risk-line');
+  if (s >= a) { v.textContent = 'A+ SETUP — TAM RİSK'; v.className = 'v-a'; risk.textContent = 'Risk: 1R · Alfa standardı, tam boy.'; }
+  else if (s >= b) { v.textContent = 'B SETUP — TEMKİNLİ'; v.className = 'v-b'; risk.textContent = 'Risk: 0.3R · Küçük gir ya da hiç girme.'; }
+  else { v.textContent = 'ANLAŞMA YOK'; v.className = 'v-no'; risk.textContent = 'Eşik altı — bu masadan kalkıyoruz.'; }
+
+  document.getElementById('btn-long').className = direction === 'LONG' ? 'on-long' : '';
+  document.getElementById('btn-short').className = direction === 'SHORT' ? 'on-short' : '';
+  renderPairs();
+}
+
+function renderCriteria() {
+  const lists = { veri: [], teknik: [], pozisyon: [] };
+  cfg().criteria.forEach((c, i) => { (lists[c.cat] || lists.teknik).push([c, i]); });
+  Object.keys(lists).forEach(cat => {
+    const box = document.getElementById('list-' + cat);
+    box.innerHTML = '';
+    let n = 0;
+    lists[cat].forEach(([c, i]) => {
+      const pts = ptsFor(c);
+      if (checked.has(i)) n++;
+      const row = document.createElement('div');
+      row.className = 'crit' + (checked.has(i) ? (pts >= 0 ? ' on pos' : ' on neg') : '');
+      row.setAttribute('role', 'checkbox');
+      row.setAttribute('aria-checked', checked.has(i));
+      row.setAttribute('tabindex', '0');
+      const b = document.createElement('span'); b.className = 'box'; b.textContent = '✓';
+      const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = c.name;
+      const pt = document.createElement('span'); pt.className = 'pts'; pt.textContent = (pts > 0 ? '+' : '') + pts;
+      row.appendChild(b); row.appendChild(nm); row.appendChild(pt);
+      const toggle = () => { checked.has(i) ? checked.delete(i) : checked.add(i); renderCriteria(); render(); };
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+      box.appendChild(row);
+    });
+    document.getElementById('n-' + cat).textContent = n + '/' + lists[cat].length;
+  });
+}
+
+function startDrag(e, row) {
+  e.preventDefault();
+  const list = document.getElementById('edit-list');
+  row.classList.add('dragging');
+  row.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+
+  const move = ev => {
+    const y = ev.clientY;
+    const others = [...list.querySelectorAll('.edit-row')].filter(r => r !== row);
+    for (const other of others) {
+      const rect = other.getBoundingClientRect();
+      if (y > rect.top && y < rect.bottom) {
+        if (y < rect.top + rect.height / 2) list.insertBefore(row, other);
+        else list.insertBefore(row, other.nextSibling);
+        break;
+      }
+    }
+  };
+  const up = () => {
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up);
+    row.classList.remove('dragging');
+    cfg().criteria = [...list.querySelectorAll('.edit-row')].map(r => r._crit);
+    checked = new Set();
+    renderEditor(); renderCriteria(); render();
+  };
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+}
+
+function renderEditor() {
+  document.getElementById('edit-pair-lbl').textContent = pair;
+  document.getElementById('btn-delpair').disabled = Object.keys(config.pairs).length <= 1;
+  const list = document.getElementById('edit-list');
+  list.innerHTML = '';
+  cfg().criteria.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'edit-row';
+    const name = document.createElement('input');
+    name.type = 'text'; name.value = c.name; name.placeholder = 'Gözlem';
+    name.addEventListener('input', () => { c.name = name.value; });
+    const sel = document.createElement('select');
+    Object.keys(CATS).forEach(k => {
+      const o = document.createElement('option'); o.value = k; o.textContent = CATS[k];
+      if (c.cat === k) o.selected = true; sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => { c.cat = sel.value; });
+    const l = document.createElement('input');
+    l.type = 'number'; l.step = '1'; l.value = c.l; l.setAttribute('aria-label', 'Long puanı');
+    l.addEventListener('input', () => { c.l = Number(l.value) || 0; });
+    const sIn = document.createElement('input');
+    sIn.type = 'number'; sIn.step = '1'; sIn.value = c.s; sIn.setAttribute('aria-label', 'Short puanı');
+    sIn.addEventListener('input', () => { c.s = Number(sIn.value) || 0; });
+    const handle = document.createElement('span');
+    handle.className = 'handle'; handle.textContent = '⠿';
+    handle.setAttribute('aria-label', 'Sürükleyerek taşı');
+    handle.addEventListener('pointerdown', e => startDrag(e, row));
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = '×'; del.setAttribute('aria-label', 'Sil');
+    del.addEventListener('click', () => {
+      cfg().criteria.splice(i, 1); checked = new Set();
+      renderEditor(); renderCriteria(); render();
+    });
+    row._crit = c;
+    row.appendChild(handle); row.appendChild(name); row.appendChild(sel); row.appendChild(l); row.appendChild(sIn); row.appendChild(del);
+    list.appendChild(row);
+  });
+  document.getElementById('th-a').value = cfg().thresholds.aplus;
+  document.getElementById('th-b').value = cfg().thresholds.b;
+}
+
+async function saveConfig() {
+  const note = document.getElementById('save-note');
+  const ok = await store.set(STORAGE_KEY, JSON.stringify(config));
+  note.textContent = ok ? 'Deftere işlendi.' : 'Kayıt yapılamadı; bu oturumda geçerli.';
+  setTimeout(() => { note.textContent = ''; }, 4000);
+}
+async function loadConfig() {
+  try {
+    const val = await store.get(STORAGE_KEY);
+    if (val) {
+      const p = JSON.parse(val);
+      if (p && p.pairs && Object.keys(p.pairs).length > 0) {
+        config = p;
+        pair = Object.keys(p.pairs)[0];
+      }
+    }
+  } catch (e) { /* ilk açılış */ }
+}
+
+function switchPair(p) {
+  pair = p; checked = new Set();
+  renderCriteria(); render();
+  if (document.getElementById('editor').classList.contains('open')) renderEditor();
+}
+
+function addPair() {
+  const inp = document.getElementById('pair-name');
+  const name = inp.value.trim().toUpperCase().replace(/[^A-Z0-9/]/g, '').slice(0, 12);
+  if (!name) return;
+  if (!config.pairs[name]) {
+    config.pairs[name] = JSON.parse(JSON.stringify(cfg()));
+  }
+  inp.value = '';
+  document.getElementById('pair-add').classList.remove('open');
+  switchPair(name);
+  saveConfig();
+}
+
+const DAILY_PREFIX = 'defter-daily:';
+let dailyBias = '';
+
+function dailyKey() { return DAILY_PREFIX + document.getElementById('d-date').value; }
+function setBias(b) {
+  dailyBias = b;
+  document.getElementById('d-bull').className = b === 'BULLISH' ? 'on-bull' : '';
+  document.getElementById('d-neut').className = b === 'NÖTR' ? 'on-neut' : '';
+  document.getElementById('d-bear').className = b === 'BEARISH' ? 'on-bear' : '';
+}
+function collectDaily() {
+  return {
+    bias: dailyBias,
+    pair: document.getElementById('d-pair').value,
+    sabah: document.getElementById('d-sabah').value,
+    senaryo: document.getElementById('d-senaryo').value,
+    anti: document.getElementById('d-anti').value,
+    setup: document.getElementById('d-setup').value,
+    gunsonu: document.getElementById('d-gunsonu').value
+  };
+}
+function fillDaily(d) {
+  setBias(d && d.bias || '');
+  document.getElementById('d-pair').value = d && d.pair || '';
+  document.getElementById('d-sabah').value = d && d.sabah || '';
+  document.getElementById('d-senaryo').value = d && d.senaryo || '';
+  document.getElementById('d-anti').value = d && d.anti || '';
+  document.getElementById('d-setup').value = d && d.setup || '';
+  document.getElementById('d-gunsonu').value = d && d.gunsonu || '';
+}
+async function loadDaily() {
+  const status = document.getElementById('daily-status');
+  try {
+    const val = await store.get(dailyKey());
+    if (val) { fillDaily(JSON.parse(val)); status.textContent = 'kayıtlı'; }
+    else { fillDaily(null); status.textContent = 'boş'; }
+  } catch (e) { fillDaily(null); status.textContent = 'boş'; }
+}
+async function saveDaily() {
+  const note = document.getElementById('daily-note');
+  const ok = await store.set(dailyKey(), JSON.stringify(collectDaily()));
+  note.textContent = ok ? 'Plan deftere işlendi.' : 'Kayıt yapılamadı; bu oturumda geçerli.';
+  if (ok) document.getElementById('daily-status').textContent = 'kayıtlı';
+  setTimeout(() => { note.textContent = ''; }, 4000);
+}
+
+function init() {
+  const today = new Date();
+  const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  const dateInp = document.getElementById('d-date');
+  dateInp.value = iso;
+  dateInp.addEventListener('change', loadDaily);
+  document.getElementById('d-bull').addEventListener('click', () => setBias('BULLISH'));
+  document.getElementById('d-neut').addEventListener('click', () => setBias('NÖTR'));
+  document.getElementById('d-bear').addEventListener('click', () => setBias('BEARISH'));
+  document.getElementById('d-save').addEventListener('click', saveDaily);
+  document.getElementById('d-clear').addEventListener('click', () => { fillDaily(null); });
+  document.getElementById('d-pair').addEventListener('focus', function () {
+    if (!this.value) this.value = pair;
+  });
+  loadDaily();
+
+  document.getElementById('btn-long').addEventListener('click', () => { direction = 'LONG'; renderCriteria(); render(); });
+  document.getElementById('btn-short').addEventListener('click', () => { direction = 'SHORT'; renderCriteria(); render(); });
+  document.getElementById('btn-reset').addEventListener('click', () => { checked = new Set(); renderCriteria(); render(); });
+  document.getElementById('pair-confirm').addEventListener('click', addPair);
+  document.getElementById('pair-name').addEventListener('keydown', e => { if (e.key === 'Enter') addPair(); });
+  document.getElementById('pair-cancel').addEventListener('click', () => {
+    document.getElementById('pair-add').classList.remove('open');
+    document.getElementById('pair-name').value = '';
+  });
+  document.getElementById('btn-edit').addEventListener('click', () => {
+    const ed = document.getElementById('editor');
+    ed.classList.toggle('open');
+    if (ed.classList.contains('open')) renderEditor();
+  });
+  document.getElementById('btn-add').addEventListener('click', () => {
+    cfg().criteria.push({ name: '', cat: 'teknik', l: 0, s: 0 });
+    renderEditor();
+  });
+  document.getElementById('th-a').addEventListener('input', e => { cfg().thresholds.aplus = Number(e.target.value) || 70; render(); });
+  document.getElementById('th-b').addEventListener('input', e => { cfg().thresholds.b = Number(e.target.value) || 50; render(); });
+  document.getElementById('btn-save').addEventListener('click', () => {
+    cfg().criteria = cfg().criteria.filter(c => c.name.trim() !== '');
+    renderEditor(); renderCriteria(); render(); saveConfig();
+  });
+  document.getElementById('btn-defaults').addEventListener('click', () => {
+    config.pairs[pair] = defaultPair(); checked = new Set();
+    renderEditor(); renderCriteria(); render(); saveConfig();
+  });
+  document.getElementById('btn-delpair').addEventListener('click', () => {
+    const keys = Object.keys(config.pairs);
+    if (keys.length <= 1) return;
+    delete config.pairs[pair];
+    pair = Object.keys(config.pairs)[0];
+    checked = new Set();
+    renderEditor(); renderCriteria(); render(); saveConfig();
+  });
+  renderCriteria(); render();
+}
+loadConfig().then(init).catch(init);
+</script>
+</body>
+</html>
